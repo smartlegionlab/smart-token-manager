@@ -45,8 +45,10 @@ give back the original token</li>
 <li>Select a row and click <b>Get</b> to restore the token</li>
 <li>Click <b>Edit</b> to change the description, the coordinates and the token stay the same</li>
 <li>Click <b>Delete</b> to remove the record, the token stays restorable from the secret</li>
+<li>Use <b>Tools -> Create desktop shortcut</b> to add a menu entry or a desktop launcher</li>
 <li>Use <b>Export</b> and <b>Import</b> to move records to another device</li>
 <li>Use <b>QR</b> to transfer a single record as a payload</li>
+<li>Use <b>Tools -> Create desktop shortcut</b> to add the application to the menu or to the desktop</li>
 </ol>
 
 <p><b>Limits:</b></p>
@@ -141,6 +143,7 @@ Windows: C:\\Users\\<user>\\.config\\smart_token_manager\\tokens.json
   Ctrl + I         Import records
   F5               Refresh list
   Ctrl + F         Focus the search field
+  Ctrl + Alt + S   Create a desktop shortcut
   Enter            Restore token for the selected record
   Ctrl + /         Keyboard shortcuts
   Ctrl + D         Show disclaimer

@@ -170,15 +170,13 @@ renamed over the target.
 6. `QR`: show a single record as a compact payload. The QR code fits short records; for long
    records use `Copy Payload` and `File -> Import payload`.
 
-Optional application menu integration:
+Application menu and desktop launcher:
 
-```bash
-./install.sh
-./uninstall.sh
-```
-
-`install.sh` copies the sources to `~/.local/share/smart-token-manager`, creates a virtual
-environment and registers a menu entry. Token records are not touched by either script.
+- `Tools -> Create desktop shortcut` (`Ctrl+Alt+S`) creates a `.desktop` launcher for the
+  application menu, for the desktop or for both. The dialog can also remove a launcher created by
+  the application. Token records are not touched.
+- `./install.sh` installs a copy into `~/.local/share/smart-token-manager`, creates a virtual
+  environment and registers a menu entry, `./uninstall.sh` removes them.
 
 ---
 

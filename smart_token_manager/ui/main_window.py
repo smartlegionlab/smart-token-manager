@@ -42,6 +42,7 @@ from smart_token_manager.managers.token_manager import TokenManager
 from smart_token_manager.master import TokenMaster
 from smart_token_manager.models.token_record import TokenRecord
 from smart_token_manager.ui.dialogs.add_token_dialog import AddTokenDialog
+from smart_token_manager.ui.dialogs.desktop_entry_dialog import DesktopEntryDialog
 from smart_token_manager.ui.dialogs.display_token_dialog import TokenDisplayDialog
 from smart_token_manager.ui.dialogs.edit_description_dialog import EditDescriptionDialog
 from smart_token_manager.ui.dialogs.export_import_dialog import ExportImportDialog
@@ -151,6 +152,13 @@ class MainWindow(QMainWindow):
         refresh_action.triggered.connect(self.reload_records)
         records_menu.addAction(refresh_action)
 
+        tools_menu = self.menu_bar.addMenu("Tools")
+
+        desktop_entry_action = QAction("Create desktop shortcut...", self)
+        desktop_entry_action.setShortcut("Ctrl+Alt+S")
+        desktop_entry_action.triggered.connect(self.create_desktop_entry)
+        tools_menu.addAction(desktop_entry_action)
+
         help_menu = self.menu_bar.addMenu("Help")
 
         help_action = QAction("Help", self)
@@ -181,6 +189,9 @@ class MainWindow(QMainWindow):
         about_action.setShortcut("Ctrl+A")
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
+
+    def create_desktop_entry(self):
+        DesktopEntryDialog(self).exec_()
 
     def setup_header(self):
         header_panel = QWidget()
