@@ -14,7 +14,7 @@ class BaseConfig:
         self.app_name = "Smart Token Manager"
         self.app_long_name = "Smart Token Manager Desktop (Python)"
         self.author = "Alexander Suvorov"
-        self.version = "1.1.0"
+        self.version = "1.1.1"
         self.description = (
             "Desktop manager for deterministic token storage. "
             "The token is never stored: only the public key and the coordinates "

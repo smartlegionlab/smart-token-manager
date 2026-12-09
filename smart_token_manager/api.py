@@ -72,5 +72,5 @@ __all__ = [
     "restore_token",
 ]
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 __author__ = "Alexander Suvorov"

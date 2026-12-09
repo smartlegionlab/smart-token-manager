@@ -48,7 +48,7 @@ def test_facade_errors_are_exposed():
 
 
 def test_facade_version_and_exports():
-    assert api.__version__ == "1.1.0"
+    assert api.__version__ == "1.1.1"
     for name in api.__all__:
         assert hasattr(api, name)
 
