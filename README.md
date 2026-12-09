@@ -127,7 +127,43 @@ and the [Position-Candidate-Hypothesis Paradigm](https://smartlegionlab.github.i
 
 ## Installation
 
-From source:
+One command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-token-manager/master/install.sh | bash
+```
+
+The installer clones the repository into a temporary directory, copies the application to
+`~/.local/share/smart-token-manager`, creates a virtual environment, installs the dependencies,
+adds the launcher `~/.local/bin/smart-token-manager`, registers the application menu entry and
+removes the temporary clone. Your token records are not touched.
+
+After installation:
+
+```bash
+smart-token-manager
+```
+
+The desktop shortcut can also be created later from the application:
+`Tools -> Create desktop shortcut` (`Ctrl+Alt+S`). To create it during installation:
+
+```bash
+export STTM_CREATE_DESKTOP_SHORTCUT=1
+curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-token-manager/master/install.sh | bash
+```
+
+### Removal
+
+One command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-token-manager/master/uninstall.sh | bash
+```
+
+The uninstaller removes the application directory, the launcher, the menu entry and the desktop
+shortcut. Token records in `~/.config/smart_token_manager` are kept.
+
+### From source
 
 ```bash
 git clone https://github.com/smartlegionlab/smart-token-manager.git
@@ -135,10 +171,12 @@ cd smart-token-manager
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python app.py
 ```
 
-This is a desktop application, not a library: it is not meant to be installed with `pip install .`
-and is not published to PyPI. Use the source tree above, or `./install.sh` for a menu entry.
+This is a desktop application, not a library: it is not installed with `pip install .` and is not
+published to PyPI. `./install.sh` works from a local checkout as well and installs a copy into
+`~/.local/share/smart-token-manager`.
 
 ---
 
@@ -175,8 +213,6 @@ Application menu and desktop launcher:
 - `Tools -> Create desktop shortcut` (`Ctrl+Alt+S`) creates a `.desktop` launcher for the
   application menu, for the desktop or for both. The dialog can also remove a launcher created by
   the application. Token records are not touched.
-- `./install.sh` installs a copy into `~/.local/share/smart-token-manager`, creates a virtual
-  environment and registers a menu entry, `./uninstall.sh` removes them.
 
 ---
 

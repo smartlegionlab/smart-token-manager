@@ -1,16 +1,13 @@
 #!/bin/bash
 set -e
-# Smart Token Manager
-# Copyright (c) 2026, Alexander Suvorov. All rights reserved.
-# https://github.com/smartlegionlab/smart-token-manager
-# Licensed under the BSD 3-Clause License. See LICENSE.
-
 
 REPO_URL="https://github.com/smartlegionlab/smart-token-manager.git"
 APP_NAME="Smart Token Manager"
 APP_ID="smart-token-manager"
 INSTALL_DIR="$HOME/.local/share/$APP_ID"
 VENV_DIR="$INSTALL_DIR/venv"
+BIN_DIR="$HOME/.local/bin"
+LAUNCHER="$BIN_DIR/$APP_ID"
 APPS_DIR="$HOME/.local/share/applications"
 MENU_ENTRY="$APPS_DIR/$APP_ID.desktop"
 DESKTOP_FILE="$APP_ID.desktop"
@@ -29,6 +26,8 @@ warn()  { echo -e "${YELLOW}==>${NC} $*"; }
 error() { echo -e "${RED}==>${NC} $*" >&2; }
 step()  { echo -e "${BOLD}${BLUE}[*]${NC} $*"; }
 
+trap 'error "Installation aborted"; exit 1' ERR
+
 banner() {
     echo ""
     echo -e "${BOLD}${GREEN}==========================================${NC}"
@@ -43,8 +42,9 @@ echo "This installer will:"
 echo "  1. Download the application source code"
 echo "  2. Install it to:  $INSTALL_DIR"
 echo "  3. Create a Python virtual environment and install dependencies"
-echo "  4. Register the app in your application menu"
-echo "  5. Optionally create a shortcut on your Desktop"
+echo "  4. Add the launcher $LAUNCHER"
+echo "  5. Register the app in your application menu"
+echo "  6. Optionally create a shortcut on your Desktop"
 echo ""
 echo -e "Your data will be stored separately in:"
 echo -e "  ${BOLD}$USER_DATA_FILE${NC}"
@@ -66,8 +66,10 @@ if ! command -v git >/dev/null 2>&1; then
 fi
 info "git found."
 
-SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
-if [ -d "$SOURCE_DIR/smart_token_manager" ]; then
+LOCAL_SOURCE=0
+SOURCE_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"
+if [ -n "$SOURCE_DIR" ] && [ -f "$SOURCE_DIR/app.py" ] && [ -d "$SOURCE_DIR/smart_token_manager" ]; then
+    LOCAL_SOURCE=1
     info "Using local source: $SOURCE_DIR"
 else
     step "Cloning repository..."
@@ -78,6 +80,13 @@ else
     info "Repository cloned."
 fi
 
+cleanup_source() {
+    if [ "$LOCAL_SOURCE" = "0" ] && [ -d "$SOURCE_DIR" ]; then
+        rm -rf "$SOURCE_DIR"
+    fi
+}
+trap 'cleanup_source; error "Installation aborted"; exit 1' ERR
+
 step "Preparing install directory..."
 if [ -d "$INSTALL_DIR" ]; then
     warn "Existing install found - removing it first."
@@ -87,12 +96,17 @@ mkdir -p "$INSTALL_DIR"
 info "Install directory: $INSTALL_DIR"
 
 step "Copying application files..."
-cp -r "$SOURCE_DIR/app.py" "$INSTALL_DIR/"
+cp "$SOURCE_DIR/app.py" "$INSTALL_DIR/"
 cp -r "$SOURCE_DIR/smart_token_manager" "$INSTALL_DIR/"
-cp -r "$SOURCE_DIR/data" "$INSTALL_DIR/" 2>/dev/null || true
+if [ -d "$SOURCE_DIR/data" ]; then
+    cp -r "$SOURCE_DIR/data" "$INSTALL_DIR/"
+fi
 cp "$SOURCE_DIR/requirements.txt" "$INSTALL_DIR/"
-cp "$SOURCE_DIR/LICENSE" "$INSTALL_DIR/" 2>/dev/null || true
-cp "$SOURCE_DIR/DISCLAIMER.md" "$INSTALL_DIR/" 2>/dev/null || true
+for name in README.md LICENSE DISCLAIMER.md; do
+    if [ -f "$SOURCE_DIR/$name" ]; then
+        cp "$SOURCE_DIR/$name" "$INSTALL_DIR/"
+    fi
+done
 info "Files copied."
 
 step "Creating virtual environment..."
@@ -105,7 +119,21 @@ step "Checking icon..."
 ICON_PATH="$INSTALL_DIR/data/icons/icon.png"
 if [ ! -f "$ICON_PATH" ]; then
     ICON_PATH="applications-development"
+    warn "Project icon not found, the theme icon $ICON_PATH is used."
 fi
+
+step "Creating launcher..."
+mkdir -p "$BIN_DIR"
+cat > "$LAUNCHER" <<LAUNCHER_ENTRY
+#!/bin/sh
+exec "$VENV_DIR/bin/python" "$INSTALL_DIR/app.py" "\$@"
+LAUNCHER_ENTRY
+chmod +x "$LAUNCHER"
+info "Launcher created: $LAUNCHER"
+case ":$PATH:" in
+    *":$BIN_DIR:"*) info "$BIN_DIR is in PATH" ;;
+    *) warn "$BIN_DIR is not in PATH, run the app as $LAUNCHER" ;;
+esac
 
 step "Registering application menu entry..."
 mkdir -p "$APPS_DIR"
@@ -113,8 +141,8 @@ cat > "$MENU_ENTRY" <<DESKTOP_ENTRY
 [Desktop Entry]
 Type=Application
 Name=$APP_NAME
-Comment=Deterministic token storage without token storage
-Exec=$VENV_DIR/bin/python $INSTALL_DIR/app.py
+Comment=Token storage without token storage
+Exec=$LAUNCHER
 Icon=$ICON_PATH
 Terminal=false
 Categories=Utility;Security;
@@ -136,6 +164,8 @@ if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 fi
 
+cleanup_source
+
 echo ""
 echo -e "${BOLD}${GREEN}==========================================${NC}"
 echo -e "${BOLD}${GREEN}  Installation complete${NC}"
@@ -143,11 +173,12 @@ echo -e "${BOLD}${GREEN}==========================================${NC}"
 echo ""
 echo "  Application:      $INSTALL_DIR"
 echo "  Virtual env:      $VENV_DIR"
+echo "  Launcher:         $LAUNCHER"
 echo "  Menu entry:       $MENU_ENTRY"
 echo "  Your data folder: $USER_DATA_DIR"
 echo ""
-echo "  Launch: Application menu -> \"$APP_NAME\""
-echo "  Or:     $VENV_DIR/bin/python $INSTALL_DIR/app.py"
+echo "  Launch: $APP_ID"
+echo "  Or:     Application menu -> \"$APP_NAME\""
 echo ""
 echo "  Uninstall:"
 echo "  curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-token-manager/master/uninstall.sh | bash"
