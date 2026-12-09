@@ -24,7 +24,7 @@ from smart_token_manager.managers.token_manager import TokenManager
 from smart_token_manager.master import TokenMaster
 from smart_token_manager.models.token_record import TokenRecord
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "Alexander Suvorov"
 
 __all__ = [
