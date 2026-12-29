@@ -18,14 +18,25 @@ class DesktopEntryService:
     def __init__(self, config=None):
         self.config = config or DesktopEntryDialogConfig()
 
+    def interpreter_path(self):
+        if getattr(sys, "frozen", False) and sys.executable:
+            return os.path.abspath(sys.executable)
+        if sys.prefix != sys.base_prefix:
+            venv_python = Path(sys.prefix) / "bin" / "python"
+            if venv_python.exists():
+                return str(venv_python)
+        if sys.executable:
+            return os.path.abspath(sys.executable)
+        return "python3"
+
     def launcher_path(self):
         entry_script = Path(sys.argv[0]).expanduser()
+        python = self.interpreter_path()
         if entry_script.name.endswith(".py") and entry_script.exists():
-            python = Path(sys.executable).resolve()
             return f'"{python}" "{entry_script.resolve()}"'
         if entry_script.exists():
             return f'"{Path(entry_script).resolve()}"'
-        return f'"{Path(sys.executable).resolve()}"'
+        return f'"{python}"'
 
     def work_directory(self):
         return str(Path(sys.argv[0]).expanduser().resolve().parent)
